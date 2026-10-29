@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { FileIcon, FolderIcon, ImageIcon, Copy } from "lucide-react";
+import { FileIcon, FolderIcon, ImageIcon, Copy, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
 import { getPinDetails, listPins } from "@/lib/ipfs.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ import { bytes, shortCid } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { sortPins, type PinSort, type PinSortColumn } from "@/lib/pin-sort";
 
 export const Route = createFileRoute("/_authenticated/pins")({
   head: () => ({
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/_authenticated/pins")({
       { name: "description", content: "Browse and search every pin on the node." },
       { property: "og:title", content: "Pins — HME IPFS" },
       { property: "og:description", content: "Browse and search every pin on the node." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Pins,
@@ -29,6 +32,7 @@ function Pins() {
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<PinSort | null>(null);
   useEffect(() => {
     const t = setTimeout(() => {
       setQ(search);
@@ -44,6 +48,11 @@ function Pins() {
     placeholderData: keepPreviousData,
   });
   const cids = pins.data?.items.map((p) => p.cid) ?? [];
+  const detailFn = useServerFn(getPinDetails);
+  const details = useQueries({ queries: cids.map((cid) => ({
+    queryKey: ["pin", cid], queryFn: () => detailFn({ data: { cid } }), staleTime: Infinity, retry: false,
+  })) });
+  const detailMap = Object.fromEntries(cids.map((cid, i) => [cid, details[i]?.data]));
   const health = useQuery({
     queryKey: ["health-for", cids],
     enabled: cids.length > 0,
@@ -53,6 +62,16 @@ function Pins() {
     },
   });
   const pages = pins.data ? Math.max(1, Math.ceil(pins.data.total / PAGE_SIZE)) : 1;
+  const sortedItems = sortPins(pins.data?.items ?? [], sort, detailMap, health.data ?? {});
+  const columnHeader = (column: PinSortColumn, label: string) => {
+    const active = sort?.column === column;
+    const Icon = active ? sort.direction === "asc" ? ArrowUp : ArrowDown : ArrowUpDown;
+    return <th className={`px-4 py-3 ${column === "size" ? "text-right" : "text-left"}`} aria-sort={active ? sort.direction === "asc" ? "ascending" : "descending" : "none"}>
+      <Button variant="ghost" size="sm" className="label-mono h-8 px-1" title={`Sort by ${label}`} onClick={() => setSort({ column, direction: active && sort.direction === "asc" ? "desc" : "asc" })}>
+        {label}<Icon className={active ? "text-primary" : "text-muted-foreground"} />
+      </Button>
+    </th>;
+  };
 
   return (
     <div>
@@ -66,15 +85,15 @@ function Pins() {
 
       {pins.error && <p className="mt-6 text-destructive">{(pins.error as Error).message}</p>}
 
-      <div className="panel mt-6 overflow-hidden">
-        <table className="w-full text-sm">
+      <div className="panel mt-6 overflow-x-auto">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted/50 text-left">
             <tr>
               <th className="label-mono w-16 px-4 py-3">Preview</th>
-              <th className="label-mono px-4 py-3">CID</th>
-              <th className="label-mono px-4 py-3">Type</th>
-              <th className="label-mono px-4 py-3 text-right">Size</th>
-              <th className="label-mono px-4 py-3">Status</th>
+              {columnHeader("cid", "CID")}
+              {columnHeader("type", "Type")}
+              {columnHeader("size", "Size")}
+              {columnHeader("status", "Status")}
             </tr>
           </thead>
           <tbody>
@@ -84,7 +103,7 @@ function Pins() {
             {pins.data?.items.length === 0 && (
               <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No pins match.</td></tr>
             )}
-            {pins.data?.items.map((p) => (
+            {sortedItems.map((p) => (
               <PinRow key={p.cid} cid={p.cid} name={p.name} pinType={p.type} health={health.data?.[p.cid]} />
             ))}
           </tbody>

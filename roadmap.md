@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Add clickable CID, Type, Size, and Status sorting for the displayed pin page; verify with real pins.
 - [x] HME IPFS control room: sign-in, admin lock, Overview, Pins, Health, Settings
 - [x] Copy/paste server script to create a login for the node API (scripts/setup-ipfs-api-login.sh)
 - [x] App keys: admins issue/revoke keys; authorized apps upload + pin to the node via a public endpoint
