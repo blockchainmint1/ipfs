@@ -12,6 +12,7 @@ export function SiteFooter() {
           ecosystem
         </span>
         <nav className="flex gap-4 font-mono">
+          <Link to="/api" className="hover:text-foreground">API</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/manifesto" className="hover:text-foreground">Manifesto</Link>
