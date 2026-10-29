@@ -77,7 +77,6 @@ for HOST in node.ipfs.honest.money ipfs.honest.money; do
     echo "$HOST: denied-download check returned $CODE (expected 401)"
     if [ "$CODE" != 401 ]; then rollback; fi
   done
-fi
 done
 echo "Gateway key lock installed: missing and wrong keys were rejected on both server hostnames."
 echo "Next: verify a real streamTXC file using its app key."
