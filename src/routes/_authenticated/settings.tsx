@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/settings")({
       { name: "description", content: "Node API endpoint and credential status." },
       { property: "og:title", content: "Settings — HME IPFS" },
       { property: "og:description", content: "Node API endpoint and credential status." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Settings,

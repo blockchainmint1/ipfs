@@ -8,6 +8,8 @@ export const Route = createFileRoute("/manifesto")({
       { name: "description", content: "Why the Honest Money Ecosystem runs its own IPFS storage." },
       { property: "og:title", content: "Manifesto — HME IPFS" },
       { property: "og:description", content: "Why the Honest Money Ecosystem runs its own IPFS storage." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

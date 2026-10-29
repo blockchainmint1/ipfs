@@ -12,6 +12,8 @@ export const Route = createFileRoute("/_authenticated/overview")({
       { name: "description", content: "Node reachability, pins and storage at a glance." },
       { property: "og:title", content: "Overview — HME IPFS" },
       { property: "og:description", content: "Node reachability, pins and storage at a glance." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Overview,
