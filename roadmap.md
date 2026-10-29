@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Add download-only key creation and conversion, reject upload/pin with download keys, update instructions, and verify signed-in flow.
+- [x] Add download-only key creation and conversion, reject upload/pin with download keys, update instructions; 20 tests passed and signed-in creation/conversion persisted with real permission checks. Test keys revoked.
+- [ ] Publish download-only enforcement and transition streamTXC's public playback key (blocked: publication not requested; existing streamTXC key left unchanged to preserve playback and saving).
 - [x] Add clickable CID, Type, Size, and Status sorting for the displayed pin page; four tests passed and signed-in sorting verified with 25 real pins.
 - [x] HME IPFS control room: sign-in, admin lock, Overview, Pins, Health, Settings
 - [x] Copy/paste server script to create a login for the node API (scripts/setup-ipfs-api-login.sh)
@@ -7,6 +8,6 @@
 - [x] Bobby ran the node-login script and saved URL/username/password; node accepted the login.
 - [x] Correct gateway lock configuration; six local Caddy checks passed for missing, wrong, and valid keys; provide replacement command.
 - [x] Activate gateway lock on Bobby's server; live missing and wrong keys both return 401.
-- [ ] Verify a real streamTXC file through the locked gateway (blocked on streamTXC app-key playback check).
+- [x] Verify a real streamTXC file through the locked gateway (Bobby reported live and preview video playback working).
 - [x] Switch sign-in to Honest Money SSO using the saved HME_ECOSYSTEM key and confirmed site code ipfs; preserve admin checks. Sign-in page, start redirect, invalid-ticket rejection and seven tests verified.
 - [ ] Complete a real Honest Money member sign-in after publication (blocked: no Honest Money member session available for testing; external sign-in page timed out).
