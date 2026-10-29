@@ -15,6 +15,20 @@
       "when": 1793290087990,
       "tag": "0001_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793296432214,
+      "tag": "0002_hme_sso_identity_and_replay_protection",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793296473801,
+      "tag": "0003_hme_sso_login_states",
+      "breakpoints": true
     }
   ]
 }

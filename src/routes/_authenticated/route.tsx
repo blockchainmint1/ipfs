@@ -46,7 +46,7 @@ function Layout() {
             <Lock className="mx-auto h-10 w-10 text-warning" />
             <h1 className="mt-4 font-mono text-xl font-semibold">Locked</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              You're signed in as {user.email}, but this control room is for admins only. Ask an admin to grant you access.
+              You're signed in as {user.user_metadata?.["hme_contact_email"] ?? user.email}, but this control room is for admins only. Ask an admin to grant you access.
             </p>
             <Button variant="outline" className="mt-6" onClick={signOut}>Sign out</Button>
           </div>
@@ -73,7 +73,7 @@ function Layout() {
               </Link>
             ))}
           </nav>
-          <span className="hidden text-xs text-muted-foreground md:inline">{user.email}</span>
+          <span className="hidden text-xs text-muted-foreground md:inline">{user.user_metadata?.["hme_contact_email"] ?? user.email}</span>
           <Button size="sm" variant="ghost" onClick={signOut}>Sign out</Button>
         </div>
       </header>

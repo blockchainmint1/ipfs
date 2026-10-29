@@ -91,6 +91,78 @@ export type Database = {
           },
         ]
       }
+      hme_identities: {
+        Row: {
+          created_at: string
+          miner_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          miner_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          miner_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      hme_sso_links: {
+        Row: {
+          email: string
+          expires_at: string
+          id: string
+          miner_id: string
+          user_id: string
+        }
+        Insert: {
+          email: string
+          expires_at: string
+          id?: string
+          miner_id: string
+          user_id: string
+        }
+        Update: {
+          email?: string
+          expires_at?: string
+          id?: string
+          miner_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      hme_sso_nonces: {
+        Row: {
+          expires_at: string
+          nonce: string
+        }
+        Insert: {
+          expires_at: string
+          nonce: string
+        }
+        Update: {
+          expires_at?: string
+          nonce?: string
+        }
+        Relationships: []
+      }
+      hme_sso_states: {
+        Row: {
+          expires_at: string
+          state_hash: string
+        }
+        Insert: {
+          expires_at: string
+          state_hash: string
+        }
+        Update: {
+          expires_at?: string
+          state_hash?: string
+        }
+        Relationships: []
+      }
       pin_health: {
         Row: {
           checked_at: string

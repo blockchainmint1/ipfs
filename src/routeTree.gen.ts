@@ -14,12 +14,15 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SsoRouteImport } from './routes/sso'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedHealthRouteImport } from './routes/_authenticated/health'
 import { Route as AuthenticatedKeysRouteImport } from './routes/_authenticated/keys'
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedPinsRouteImport } from './routes/_authenticated/pins'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ApiPublicHmeCallbackRouteImport } from './routes/api/public/hme/callback'
+import { Route as ApiPublicHmeStartRouteImport } from './routes/api/public/hme/start'
 import { Route as ApiPublicV1PinRouteImport } from './routes/api/public/v1/pin'
 import { Route as ApiPublicV1UploadRouteImport } from './routes/api/public/v1/upload'
 
@@ -45,6 +48,11 @@ const ManifestoRoute = ManifestoRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SsoRoute = SsoRouteImport.update({
+  id: '/sso',
+  path: '/sso',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -77,6 +85,16 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicHmeCallbackRoute = ApiPublicHmeCallbackRouteImport.update({
+  id: '/api/public/hme/callback',
+  path: '/api/public/hme/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHmeStartRoute = ApiPublicHmeStartRouteImport.update({
+  id: '/api/public/hme/start',
+  path: '/api/public/hme/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1PinRoute = ApiPublicV1PinRouteImport.update({
   id: '/api/public/v1/pin',
   path: '/api/public/v1/pin',
@@ -93,12 +111,15 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
+  '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
   '/health': typeof AuthenticatedHealthRoute
   '/keys': typeof AuthenticatedKeysRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/pins': typeof AuthenticatedPinsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
+  '/api/public/hme/start': typeof ApiPublicHmeStartRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
@@ -107,12 +128,15 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
+  '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
   '/health': typeof AuthenticatedHealthRoute
   '/keys': typeof AuthenticatedKeysRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/pins': typeof AuthenticatedPinsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
+  '/api/public/hme/start': typeof ApiPublicHmeStartRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
@@ -123,12 +147,15 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
+  '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
   '/_authenticated/health': typeof AuthenticatedHealthRoute
   '/_authenticated/keys': typeof AuthenticatedKeysRoute
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
   '/_authenticated/pins': typeof AuthenticatedPinsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
+  '/api/public/hme/start': typeof ApiPublicHmeStartRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
@@ -139,12 +166,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/manifesto'
     | '/privacy'
+    | '/sso'
     | '/terms'
     | '/health'
     | '/keys'
     | '/overview'
     | '/pins'
     | '/settings'
+    | '/api/public/hme/callback'
+    | '/api/public/hme/start'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
   fileRoutesByTo: FileRoutesByTo
@@ -153,12 +183,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/manifesto'
     | '/privacy'
+    | '/sso'
     | '/terms'
     | '/health'
     | '/keys'
     | '/overview'
     | '/pins'
     | '/settings'
+    | '/api/public/hme/callback'
+    | '/api/public/hme/start'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
   id:
@@ -168,12 +201,15 @@ export interface FileRouteTypes {
     | '/auth'
     | '/manifesto'
     | '/privacy'
+    | '/sso'
     | '/terms'
     | '/_authenticated/health'
     | '/_authenticated/keys'
     | '/_authenticated/overview'
     | '/_authenticated/pins'
     | '/_authenticated/settings'
+    | '/api/public/hme/callback'
+    | '/api/public/hme/start'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
   fileRoutesById: FileRoutesById
@@ -184,7 +220,10 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ManifestoRoute: typeof ManifestoRoute
   PrivacyRoute: typeof PrivacyRoute
+  SsoRoute: typeof SsoRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicHmeCallbackRoute: typeof ApiPublicHmeCallbackRoute
+  ApiPublicHmeStartRoute: typeof ApiPublicHmeStartRoute
   ApiPublicV1PinRoute: typeof ApiPublicV1PinRoute
   ApiPublicV1UploadRoute: typeof ApiPublicV1UploadRoute
 }
@@ -224,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sso': {
+      id: '/sso'
+      path: '/sso'
+      fullPath: '/sso'
+      preLoaderRoute: typeof SsoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -268,6 +314,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/hme/callback': {
+      id: '/api/public/hme/callback'
+      path: '/api/public/hme/callback'
+      fullPath: '/api/public/hme/callback'
+      preLoaderRoute: typeof ApiPublicHmeCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hme/start': {
+      id: '/api/public/hme/start'
+      path: '/api/public/hme/start'
+      fullPath: '/api/public/hme/start'
+      preLoaderRoute: typeof ApiPublicHmeStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/pin': {
       id: '/api/public/v1/pin'
       path: '/api/public/v1/pin'
@@ -310,7 +370,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ManifestoRoute: ManifestoRoute,
   PrivacyRoute: PrivacyRoute,
+  SsoRoute: SsoRoute,
   TermsRoute: TermsRoute,
+  ApiPublicHmeCallbackRoute: ApiPublicHmeCallbackRoute,
+  ApiPublicHmeStartRoute: ApiPublicHmeStartRoute,
   ApiPublicV1PinRoute: ApiPublicV1PinRoute,
   ApiPublicV1UploadRoute: ApiPublicV1UploadRoute,
 }
