@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as ApiRouteImport } from './routes/api'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRoute = ApiRouteImport.update({
+  id: '/api',
+  path: '/api',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -87,33 +93,34 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiPublicHmeCallbackRoute = ApiPublicHmeCallbackRouteImport.update({
-  id: '/api/public/hme/callback',
-  path: '/api/public/hme/callback',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/hme/callback',
+  path: '/public/hme/callback',
+  getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicHmeStartRoute = ApiPublicHmeStartRouteImport.update({
-  id: '/api/public/hme/start',
-  path: '/api/public/hme/start',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/hme/start',
+  path: '/public/hme/start',
+  getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicV1GatewayAuthRoute = ApiPublicV1GatewayAuthRouteImport.update({
-  id: '/api/public/v1/gateway-auth',
-  path: '/api/public/v1/gateway-auth',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/v1/gateway-auth',
+  path: '/public/v1/gateway-auth',
+  getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicV1PinRoute = ApiPublicV1PinRouteImport.update({
-  id: '/api/public/v1/pin',
-  path: '/api/public/v1/pin',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/v1/pin',
+  path: '/public/v1/pin',
+  getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicV1UploadRoute = ApiPublicV1UploadRouteImport.update({
-  id: '/api/public/v1/upload',
-  path: '/api/public/v1/upload',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/v1/upload',
+  path: '/public/v1/upload',
+  getParentRoute: () => ApiRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api': typeof ApiRouteWithChildren
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api': typeof ApiRouteWithChildren
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/api': typeof ApiRouteWithChildren
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
   '/privacy': typeof PrivacyRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api'
     | '/auth'
     | '/manifesto'
     | '/privacy'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api'
     | '/auth'
     | '/manifesto'
     | '/privacy'
@@ -209,6 +220,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/api'
     | '/auth'
     | '/manifesto'
     | '/privacy'
@@ -229,16 +241,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ApiRoute: typeof ApiRouteWithChildren
   AuthRoute: typeof AuthRoute
   ManifestoRoute: typeof ManifestoRoute
   PrivacyRoute: typeof PrivacyRoute
   SsoRoute: typeof SsoRoute
   TermsRoute: typeof TermsRoute
-  ApiPublicHmeCallbackRoute: typeof ApiPublicHmeCallbackRoute
-  ApiPublicHmeStartRoute: typeof ApiPublicHmeStartRoute
-  ApiPublicV1GatewayAuthRoute: typeof ApiPublicV1GatewayAuthRoute
-  ApiPublicV1PinRoute: typeof ApiPublicV1PinRoute
-  ApiPublicV1UploadRoute: typeof ApiPublicV1UploadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -255,6 +263,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api': {
+      id: '/api'
+      path: '/api'
+      fullPath: '/api'
+      preLoaderRoute: typeof ApiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -329,38 +344,38 @@ declare module '@tanstack/react-router' {
     }
     '/api/public/hme/callback': {
       id: '/api/public/hme/callback'
-      path: '/api/public/hme/callback'
+      path: '/public/hme/callback'
       fullPath: '/api/public/hme/callback'
       preLoaderRoute: typeof ApiPublicHmeCallbackRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
     '/api/public/hme/start': {
       id: '/api/public/hme/start'
-      path: '/api/public/hme/start'
+      path: '/public/hme/start'
       fullPath: '/api/public/hme/start'
       preLoaderRoute: typeof ApiPublicHmeStartRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
     '/api/public/v1/gateway-auth': {
       id: '/api/public/v1/gateway-auth'
-      path: '/api/public/v1/gateway-auth'
+      path: '/public/v1/gateway-auth'
       fullPath: '/api/public/v1/gateway-auth'
       preLoaderRoute: typeof ApiPublicV1GatewayAuthRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
     '/api/public/v1/pin': {
       id: '/api/public/v1/pin'
-      path: '/api/public/v1/pin'
+      path: '/public/v1/pin'
       fullPath: '/api/public/v1/pin'
       preLoaderRoute: typeof ApiPublicV1PinRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
     '/api/public/v1/upload': {
       id: '/api/public/v1/upload'
-      path: '/api/public/v1/upload'
+      path: '/public/v1/upload'
       fullPath: '/api/public/v1/upload'
       preLoaderRoute: typeof ApiPublicV1UploadRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
   }
 }
@@ -384,19 +399,33 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
-  AuthRoute: AuthRoute,
-  ManifestoRoute: ManifestoRoute,
-  PrivacyRoute: PrivacyRoute,
-  SsoRoute: SsoRoute,
-  TermsRoute: TermsRoute,
+interface ApiRouteChildren {
+  ApiPublicHmeCallbackRoute: typeof ApiPublicHmeCallbackRoute
+  ApiPublicHmeStartRoute: typeof ApiPublicHmeStartRoute
+  ApiPublicV1GatewayAuthRoute: typeof ApiPublicV1GatewayAuthRoute
+  ApiPublicV1PinRoute: typeof ApiPublicV1PinRoute
+  ApiPublicV1UploadRoute: typeof ApiPublicV1UploadRoute
+}
+
+const ApiRouteChildren: ApiRouteChildren = {
   ApiPublicHmeCallbackRoute: ApiPublicHmeCallbackRoute,
   ApiPublicHmeStartRoute: ApiPublicHmeStartRoute,
   ApiPublicV1GatewayAuthRoute: ApiPublicV1GatewayAuthRoute,
   ApiPublicV1PinRoute: ApiPublicV1PinRoute,
   ApiPublicV1UploadRoute: ApiPublicV1UploadRoute,
+}
+
+const ApiRouteWithChildren = ApiRoute._addFileChildren(ApiRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ApiRoute: ApiRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ManifestoRoute: ManifestoRoute,
+  PrivacyRoute: PrivacyRoute,
+  SsoRoute: SsoRoute,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
