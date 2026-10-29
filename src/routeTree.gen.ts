@@ -23,6 +23,7 @@ import { Route as AuthenticatedPinsRouteImport } from './routes/_authenticated/p
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ApiPublicHmeCallbackRouteImport } from './routes/api/public/hme/callback'
 import { Route as ApiPublicHmeStartRouteImport } from './routes/api/public/hme/start'
+import { Route as ApiPublicV1GatewayAuthRouteImport } from './routes/api/public/v1/gateway-auth'
 import { Route as ApiPublicV1PinRouteImport } from './routes/api/public/v1/pin'
 import { Route as ApiPublicV1UploadRouteImport } from './routes/api/public/v1/upload'
 
@@ -95,6 +96,11 @@ const ApiPublicHmeStartRoute = ApiPublicHmeStartRouteImport.update({
   path: '/api/public/hme/start',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1GatewayAuthRoute = ApiPublicV1GatewayAuthRouteImport.update({
+  id: '/api/public/v1/gateway-auth',
+  path: '/api/public/v1/gateway-auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1PinRoute = ApiPublicV1PinRouteImport.update({
   id: '/api/public/v1/pin',
   path: '/api/public/v1/pin',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
   '/api/public/hme/start': typeof ApiPublicHmeStartRoute
+  '/api/public/v1/gateway-auth': typeof ApiPublicV1GatewayAuthRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
   '/api/public/hme/start': typeof ApiPublicHmeStartRoute
+  '/api/public/v1/gateway-auth': typeof ApiPublicV1GatewayAuthRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
   '/api/public/hme/start': typeof ApiPublicHmeStartRoute
+  '/api/public/v1/gateway-auth': typeof ApiPublicV1GatewayAuthRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/public/hme/callback'
     | '/api/public/hme/start'
+    | '/api/public/v1/gateway-auth'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
   fileRoutesByTo: FileRoutesByTo
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/api/public/hme/callback'
     | '/api/public/hme/start'
+    | '/api/public/v1/gateway-auth'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
   id:
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/api/public/hme/callback'
     | '/api/public/hme/start'
+    | '/api/public/v1/gateway-auth'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
   fileRoutesById: FileRoutesById
@@ -224,6 +236,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiPublicHmeCallbackRoute: typeof ApiPublicHmeCallbackRoute
   ApiPublicHmeStartRoute: typeof ApiPublicHmeStartRoute
+  ApiPublicV1GatewayAuthRoute: typeof ApiPublicV1GatewayAuthRoute
   ApiPublicV1PinRoute: typeof ApiPublicV1PinRoute
   ApiPublicV1UploadRoute: typeof ApiPublicV1UploadRoute
 }
@@ -328,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHmeStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/gateway-auth': {
+      id: '/api/public/v1/gateway-auth'
+      path: '/api/public/v1/gateway-auth'
+      fullPath: '/api/public/v1/gateway-auth'
+      preLoaderRoute: typeof ApiPublicV1GatewayAuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/pin': {
       id: '/api/public/v1/pin'
       path: '/api/public/v1/pin'
@@ -374,6 +394,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiPublicHmeCallbackRoute: ApiPublicHmeCallbackRoute,
   ApiPublicHmeStartRoute: ApiPublicHmeStartRoute,
+  ApiPublicV1GatewayAuthRoute: ApiPublicV1GatewayAuthRoute,
   ApiPublicV1PinRoute: ApiPublicV1PinRoute,
   ApiPublicV1UploadRoute: ApiPublicV1UploadRoute,
 }
