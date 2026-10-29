@@ -148,6 +148,21 @@ export type Database = {
         }
         Relationships: []
       }
+      hme_sso_states: {
+        Row: {
+          expires_at: string
+          state_hash: string
+        }
+        Insert: {
+          expires_at: string
+          state_hash: string
+        }
+        Update: {
+          expires_at?: string
+          state_hash?: string
+        }
+        Relationships: []
+      }
       pin_health: {
         Row: {
           checked_at: string
