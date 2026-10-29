@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
   component: Settings,
 });
 
-function Row({ name, label, set, value }: { name: string; label: string; set: boolean; value?: string | null }) {
+function Row({ name, label, set, value }: { name: string; label: string; set: boolean; value?: string | null | undefined }) {
   return (
     <div className="flex items-center justify-between border-t border-border px-5 py-4 first:border-t-0">
       <div>

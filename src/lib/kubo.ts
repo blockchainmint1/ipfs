@@ -91,7 +91,7 @@ export function sniffMime(b: Uint8Array): string {
   if (s(0, 4) === "%PDF") return "application/pdf";
   if (s(4, 4) === "ftyp") return s(8, 4).startsWith("heic") ? "image/heic" : "video/mp4";
   if (s(0, 4) === "PK\u0003\u0004") return "application/zip";
-  if (s(0, 3) === "ID3" || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return "audio/mpeg";
+  if (s(0, 3) === "ID3" || (b[0] === 0xff && ((b[1] ?? 0) & 0xe0) === 0xe0)) return "audio/mpeg";
   if (b[0] === 0x1a && b[1] === 0x45) return "video/webm";
   const head = new TextDecoder().decode(b.slice(0, 256)).trimStart();
   if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return "image/svg+xml";

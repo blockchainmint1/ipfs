@@ -61,6 +61,7 @@ function Health() {
       const worker = async () => {
         while (next < batches.length && !stop.current) {
           const b = batches[next++];
+          if (!b) break;
           try {
             await check({ data: { cids: b } });
           } catch (e) {
