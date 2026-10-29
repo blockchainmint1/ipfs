@@ -30,14 +30,18 @@ node.ipfs.honest.money {
     basicauth {
       $HASH_LINE
     }
-    request_body { max_size 100MB }
+    request_body {
+      max_size 100MB
+    }
     reverse_proxy 127.0.0.1:5001 {
       header_up -Origin
       header_up Host 127.0.0.1:5001
     }
   }
   @otherapi path /api/*
-  handle @otherapi { respond "Forbidden" 403 }
+  handle @otherapi {
+    respond "Forbidden" 403
+  }
   import gateway_locked
 }
 
