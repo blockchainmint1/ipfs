@@ -15,6 +15,8 @@ export const Route = createFileRoute("/_authenticated/health")({
       { name: "description", content: "Check every pin against the node and the Pinata gateway." },
       { property: "og:title", content: "Health — HME IPFS" },
       { property: "og:description", content: "Check every pin against the node and the Pinata gateway." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Health,

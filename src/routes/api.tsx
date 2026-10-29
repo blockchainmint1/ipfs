@@ -87,10 +87,11 @@ function ApiDocsPage() {
               them like passwords: keep them in server-side secrets, never commit them to a
               repository.
             </p>
+            <p>New keys default to <strong className="text-foreground">Download only</strong>. Choose <strong className="text-foreground">Upload + download</strong> only for private server connections that save files. Existing keys keep their old permissions until an admin selects “Make download-only”; the key and existing playback URLs stay the same.</p>
           </Section>
 
           <Section id="auth" title="2. Authenticate">
-            <p>Send the key on every request, in any one of these ways:</p>
+            <p>Upload and pin requests require an upload + download key in the Authorization header. Gateway downloads accept any of these forms:</p>
             <Code>{`# Header (preferred — keeps the key out of URLs and logs)
 Authorization: Bearer hme_ipfs_YOUR_KEY
 X-Api-Key: hme_ipfs_YOUR_KEY
@@ -99,8 +100,7 @@ X-Api-Key: hme_ipfs_YOUR_KEY
 ${GATEWAY}/ipfs/<CID>?key=hme_ipfs_YOUR_KEY`}</Code>
             <p>
               Heads-up: anything loaded in a browser with <code className="font-mono text-foreground">?key=</code>{" "}
-              exposes the key in the network tab. That's fine for public media — the key only grants
-              access to this gateway and can be revoked — but use the header form wherever you can.
+              exposes the key in the network tab. Use only a download-only key in public media URLs: anyone who copies it can download through your gateway, but cannot upload or pin. It is not restricted to a particular video. Keep upload keys private.
             </p>
           </Section>
 
@@ -158,6 +158,7 @@ curl -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
               Tip: if your app builds gateway URLs in one helper function, add the key there once and
               every player, thumbnail, and playlist link is covered.
             </p>
+            <p>For streamTXC, use a download-only key for playback URLs and a separate private upload key for saving files. Existing streamtxc.com/embed/… iframes do not need to change, and viewers do not need to sign in or enter a key. If an upload-capable key has already appeared in public links, replace it with a new download-only key and revoke the old one after updating playback.</p>
           </Section>
 
           <Section id="errors" title="6. Errors & limits">
@@ -165,6 +166,9 @@ curl -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
               <li>
                 <code className="font-mono text-foreground">401</code> — missing, invalid, or revoked
                 key.
+              </li>
+              <li>
+                <code className="font-mono text-foreground">403</code> — a download-only key attempted to upload or pin.
               </li>
               <li>
                 <code className="font-mono text-foreground">413</code> — upload over the 95 MB limit.
@@ -176,8 +180,7 @@ curl -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
               </li>
             </ul>
             <p>
-              Keys can only upload, pin, and read. They cannot unpin, delete, or list other apps'
-              content. Usage (uploads, bytes, last-used) is tracked per key in the control room.
+              Download-only keys can read through the gateway. Upload + download keys can also upload and pin. Neither kind can unpin or delete. Gateway keys are not file-specific; limiting downloads to locally stored files is a separate server setting. Usage (uploads, bytes, last-used) is tracked per key in the control room.
             </p>
           </Section>
         </div>

@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       api_keys: {
         Row: {
+          access_mode: string
           bytes_uploaded: number
           created_at: string
           created_by: string | null
@@ -28,6 +29,7 @@ export type Database = {
           upload_count: number
         }
         Insert: {
+          access_mode?: string
           bytes_uploaded?: number
           created_at?: string
           created_by?: string | null
@@ -40,6 +42,7 @@ export type Database = {
           upload_count?: number
         }
         Update: {
+          access_mode?: string
           bytes_uploaded?: number
           created_at?: string
           created_by?: string | null

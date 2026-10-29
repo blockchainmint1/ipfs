@@ -1,5 +1,6 @@
 // Shared helpers for the public app-key endpoints under /api/public/v1.
 import { sha256Hex } from "./kubo";
+import { keyAllows } from "./api-key-permissions";
 
 export const MAX_UPLOAD_BYTES = 95 * 1024 * 1024;
 
@@ -20,7 +21,7 @@ export const corsPreflight = () =>
     },
   });
 
-/** Verifies the caller's app key. Returns the key row id, or a 401 Response. */
+/** Upload/pin authorization: validates both the key and its current permission. */
 export async function verifyAppKey(request: Request) {
   const header = request.headers.get("authorization") ?? "";
   const key = header.replace(/^Bearer\s+/i, "").trim();
@@ -28,9 +29,10 @@ export async function verifyAppKey(request: Request) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("api_keys")
-    .select("id, revoked_at, upload_count, bytes_uploaded")
+    .select("id, revoked_at, upload_count, bytes_uploaded, access_mode")
     .eq("key_hash", await sha256Hex(key))
     .maybeSingle();
   if (!data || data.revoked_at) return { error: json({ error: "Invalid or revoked API key" }, 401) };
+  if (!keyAllows(data.access_mode, "upload")) return { error: json({ error: "Download-only key cannot upload or pin files" }, 403) };
   return { key: data, admin: supabaseAdmin };
 }

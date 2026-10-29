@@ -5,10 +5,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Copy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { createApiKey } from "@/lib/apikeys.functions";
+import { createApiKey, makeKeyDownloadOnly } from "@/lib/apikeys.functions";
+import { parseAccessMode, type ApiKeyAccessMode } from "@/lib/api-key-permissions";
 import { bytes, shortCid } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/keys")({
   head: () => ({
@@ -17,6 +19,8 @@ export const Route = createFileRoute("/_authenticated/keys")({
       { name: "description", content: "Issue and revoke API keys for apps that upload to the node." },
       { property: "og:title", content: "App keys — HME IPFS" },
       { property: "og:description", content: "Issue and revoke API keys for apps that upload to the node." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Keys,
@@ -25,6 +29,9 @@ export const Route = createFileRoute("/_authenticated/keys")({
 function Keys() {
   const qc = useQueryClient();
   const create = useServerFn(createApiKey);
+  const downgrade = useServerFn(makeKeyDownloadOnly);
+  const [accessMode, setAccessMode] = useState<ApiKeyAccessMode>("download");
+  const [changing, setChanging] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,7 +50,7 @@ function Keys() {
     e.preventDefault();
     setBusy(true);
     try {
-      const { key } = await create({ data: { name } });
+      const { key } = await create({ data: { name, accessMode } });
       setNewKey(key);
       setName("");
       qc.invalidateQueries({ queryKey: ["api-keys"] });
@@ -55,11 +62,25 @@ function Keys() {
   }
 
   async function revoke(id: string) {
-    if (!confirm("Revoke this key? The app using it will stop working immediately.")) return;
+    if (!confirm("Revoke this key? Uploads stop immediately; gateway access stops within about a minute.")) return;
     const { error } = await supabase.from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", id);
     if (error) toast.error(error.message);
     else toast.success("Key revoked");
     qc.invalidateQueries({ queryKey: ["api-keys"] });
+  }
+
+  async function downloadOnly(id: string) {
+    if (!confirm("Make this key download-only? Existing video links keep working, but this key can no longer upload or pin. Keep a separate private key for saving files.")) return;
+    setChanging(id);
+    try {
+      await downgrade({ data: { id } });
+      await qc.invalidateQueries({ queryKey: ["api-keys"] });
+      toast.success("Key is now download-only");
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setChanging(null);
+    }
   }
 
   const base = typeof window !== "undefined" ? window.location.origin : "";
@@ -69,11 +90,18 @@ function Keys() {
       <p className="label-mono">Authorized apps</p>
       <h1 className="mt-1 text-2xl font-semibold">App keys</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Give each app its own key so it can upload and pin files to the node. You can revoke any key at any time.
+        Download-only keys cannot upload or pin. Keep upload + download keys private. Neither kind can unpin or delete files.
       </p>
 
-      <form onSubmit={onCreate} className="mt-6 flex max-w-lg gap-2">
-        <Input placeholder="App name, e.g. texitcoin.org media" value={name} onChange={(e) => setName(e.target.value)} />
+      <form onSubmit={onCreate} className="mt-6 flex max-w-2xl flex-wrap gap-2">
+        <Input className="min-w-48 flex-1" aria-label="App name" placeholder="App name, e.g. streamTXC playback" value={name} onChange={(e) => setName(e.target.value)} />
+        <Select value={accessMode} onValueChange={(value) => setAccessMode(parseAccessMode(value))}>
+          <SelectTrigger className="w-52" aria-label="Key access"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="download">Download only</SelectItem>
+            <SelectItem value="upload">Upload + download</SelectItem>
+          </SelectContent>
+        </Select>
         <Button type="submit" disabled={busy || !name.trim()}>Create key</Button>
       </form>
 
@@ -90,12 +118,13 @@ function Keys() {
         </div>
       )}
 
-      <div className="panel mt-6 overflow-hidden">
+      <div className="panel mt-6 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left">
             <tr>
               <th className="label-mono px-4 py-3">App</th>
               <th className="label-mono px-4 py-3">Key</th>
+              <th className="label-mono px-4 py-3">Access</th>
               <th className="label-mono px-4 py-3 text-right">Uploads</th>
               <th className="label-mono px-4 py-3">Last used</th>
               <th className="label-mono px-4 py-3"></th>
@@ -103,17 +132,21 @@ function Keys() {
           </thead>
           <tbody>
             {keys.data?.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No keys yet.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">No keys yet.</td></tr>
             )}
             {keys.data?.map((k) => (
               <tr key={k.id} className={`border-t border-border ${k.revoked_at ? "opacity-50" : ""}`}>
                 <td className="px-4 py-2">{k.name}</td>
                 <td className="px-4 py-2 font-mono text-xs">{k.key_prefix}…</td>
+                <td className="px-4 py-2 text-xs whitespace-nowrap">{k.access_mode === "download" ? "Download only" : "Upload + download"}</td>
                 <td className="px-4 py-2 text-right font-mono text-xs">{k.upload_count} · {bytes(Number(k.bytes_uploaded))}</td>
                 <td className="px-4 py-2 text-xs text-muted-foreground">{k.last_used_at ? new Date(k.last_used_at).toLocaleString() : "Never"}</td>
                 <td className="px-4 py-2 text-right">
                   {k.revoked_at ? <span className="text-xs text-destructive">Revoked</span> : (
-                    <Button size="sm" variant="ghost" className="text-destructive" onClick={() => revoke(k.id)}>Revoke</Button>
+                    <div className="flex justify-end gap-1">
+                      {k.access_mode === "upload" && <Button size="sm" variant="outline" disabled={changing === k.id} onClick={() => downloadOnly(k.id)}>Make download-only</Button>}
+                      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => revoke(k.id)}>Revoke</Button>
+                    </div>
                   )}
                 </td>
               </tr>
@@ -152,7 +185,7 @@ function Keys() {
   -H "Authorization: Bearer hme_ipfs_YOURKEY" \\
   -H "Content-Type: application/json" \\
   -d '{"cid":"bafy..."}'`}</pre>
-        <p className="text-xs text-muted-foreground">Keep keys on your server — never put them in a public website's code.</p>
+        <p className="text-xs text-muted-foreground">These examples require an upload + download key kept on your server. Public playback links must use a separate download-only key; anyone who copies it can download, but cannot upload or pin.</p>
       </div>
     </div>
   );

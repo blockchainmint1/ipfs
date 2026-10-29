@@ -3,6 +3,7 @@
 // "Authorization: Bearer hme_ipfs_...", "X-Api-Key: hme_ipfs_...", or "?key=hme_ipfs_..." on the file URL.
 import { createFileRoute } from "@tanstack/react-router";
 import { sha256Hex } from "@/lib/kubo";
+import { keyAllows } from "@/lib/api-key-permissions";
 
 const cache = new Map<string, { ok: boolean; until: number }>();
 
@@ -28,10 +29,11 @@ async function check(request: Request) {
   const hit = cache.get(hash);
   if (hit && hit.until > Date.now()) return new Response(null, { status: hit.ok ? 200 : 401 });
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("api_keys").select("id, revoked_at").eq("key_hash", hash).maybeSingle();
-  const ok = !!data && !data.revoked_at;
+  const { data } = await supabaseAdmin.from("api_keys").select("id, revoked_at, access_mode").eq("key_hash", hash).maybeSingle();
+  const ok = !!data && !data.revoked_at && keyAllows(data.access_mode, "download");
+  if (cache.size >= 1000) cache.clear();
   cache.set(hash, { ok, until: Date.now() + 60_000 });
-  if (ok) void supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data!.id);
+  if (ok && data) await supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
   return new Response(ok ? null : "Invalid or revoked API key", { status: ok ? 200 : 401 });
 }
 

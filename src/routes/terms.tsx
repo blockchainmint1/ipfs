@@ -8,6 +8,8 @@ export const Route = createFileRoute("/terms")({
       { name: "description", content: "Terms of use for the HME IPFS control room." },
       { property: "og:title", content: "Terms — HME IPFS" },
       { property: "og:description", content: "Terms of use for the HME IPFS control room." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (
