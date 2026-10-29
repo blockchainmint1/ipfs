@@ -14,6 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          bytes_uploaded: number
+          created_at: string
+          created_by: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          upload_count: number
+        }
+        Insert: {
+          bytes_uploaded?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          upload_count?: number
+        }
+        Update: {
+          bytes_uploaded?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          upload_count?: number
+        }
+        Relationships: []
+      }
+      api_uploads: {
+        Row: {
+          api_key_id: string | null
+          cid: string
+          created_at: string
+          file_name: string | null
+          id: string
+          kind: string
+          size_bytes: number | null
+        }
+        Insert: {
+          api_key_id?: string | null
+          cid: string
+          created_at?: string
+          file_name?: string | null
+          id?: string
+          kind?: string
+          size_bytes?: number | null
+        }
+        Update: {
+          api_key_id?: string | null
+          cid?: string
+          created_at?: string
+          file_name?: string | null
+          id?: string
+          kind?: string
+          size_bytes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_uploads_api_key_id_fkey"
+            columns: ["api_key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pin_health: {
         Row: {
           checked_at: string

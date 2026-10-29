@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts a password-protected, READ-ONLY door in front of the IPFS (kubo) API.
+# Puts a password-protected door (read + add/pin only; no delete/unpin) in front of the IPFS (kubo) API.
 # Run as root on the IPFS server. Requires: Ubuntu/Debian, kubo API on 127.0.0.1:5001,
 # DNS for the domain below pointing at this server.
 set -euo pipefail
@@ -26,14 +26,14 @@ server {
   listen 80;
   server_name $DOMAIN;
   # Only these read-only API calls are allowed through.
-  location ~ ^/api/v0/(version|id|repo/stat|pin/ls|files/stat|cat)\$ {
+  location ~ ^/api/v0/(version|id|repo/stat|pin/ls|files/stat|cat|add|pin/add)\$ {
     auth_basic "HME IPFS";
     auth_basic_user_file /etc/nginx/.hme-ipfs-api;
     proxy_pass http://127.0.0.1:5001;
     proxy_set_header Host 127.0.0.1:5001;
     proxy_set_header Origin "";
     proxy_read_timeout 120s;
-    client_max_body_size 1m;
+    client_max_body_size 100m;
   }
   location / { return 404; }
 }
