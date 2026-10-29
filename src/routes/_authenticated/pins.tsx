@@ -115,7 +115,7 @@ function PinRow({
   cid: string;
   name: string;
   pinType: string;
-  health?: { node_ok: boolean | null; pinata_ok: boolean | null; checked_at: string };
+  health?: { node_ok: boolean | null; pinata_ok: boolean | null; checked_at: string } | undefined;
 }) {
   const fn = useServerFn(getPinDetails);
   const d = useQuery({ queryKey: ["pin", cid], queryFn: () => fn({ data: { cid } }), staleTime: Infinity, retry: false });
