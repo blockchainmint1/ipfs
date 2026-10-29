@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Pin column sorting is client-side over the current page, using shared cached detail queries; avoid fetching metadata for the entire node just to sort a displayed page.
 - Gateway forward authentication uses the immutable published application origin, never a hostname served by the gateway Caddyfile, to prevent recursive authentication; gateway installation must roll back if local denial checks fail.
 - All IPFS node access goes through the kubo HTTP API in `src/lib/kubo.ts`, called only from admin-gated server functions (`src/lib/ipfs.functions.ts` + `requireAdmin`) — node credentials must never reach the browser.
 - Node endpoint/credentials are project secrets (IPFS_API_URL, IPFS_API_USERNAME/PASSWORD or IPFS_API_TOKEN, optional PINATA_GATEWAY_URL), not DB rows — user requirement.
