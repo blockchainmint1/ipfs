@@ -13,4 +13,5 @@
 - All IPFS node access goes through the kubo HTTP API in `src/lib/kubo.ts`, called only from admin-gated server functions (`src/lib/ipfs.functions.ts` + `requireAdmin`) — node credentials must never reach the browser.
 - Node endpoint/credentials are project secrets (IPFS_API_URL, IPFS_API_USERNAME/PASSWORD or IPFS_API_TOKEN, optional PINATA_GATEWAY_URL), not DB rows — user requirement.
 - Admin access = row in `user_roles` (role admin); the first account ever created becomes admin via trigger; non-admins see a lock screen in `_authenticated/route.tsx`.
+- Outside apps upload/pin via /api/public/v1/{upload,pin} with app keys (stored only as SHA-256 hashes in `api_keys`); the node login allows read + add/pin only, never unpin/delete.
 - Health check results persist in `pin_health` (one row per CID, upserted) so history survives reloads.

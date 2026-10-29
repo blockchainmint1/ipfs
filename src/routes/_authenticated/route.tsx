@@ -20,6 +20,7 @@ const nav = [
   { to: "/overview", label: "Overview" },
   { to: "/pins", label: "Pins" },
   { to: "/health", label: "Health" },
+  { to: "/keys", label: "App keys" },
   { to: "/settings", label: "Settings" },
 ] as const;
 

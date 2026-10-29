@@ -19,6 +19,8 @@ import { Route as AuthenticatedHealthRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedPinsRouteImport } from './routes/_authenticated/pins'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as ApiPublicV1PinRouteImport } from './routes/api/public/v1/pin'
+import { Route as ApiPublicV1UploadRouteImport } from './routes/api/public/v1/upload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +71,16 @@ const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicV1PinRoute = ApiPublicV1PinRouteImport.update({
+  id: '/api/public/v1/pin',
+  path: '/api/public/v1/pin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1UploadRoute = ApiPublicV1UploadRouteImport.update({
+  id: '/api/public/v1/upload',
+  path: '/api/public/v1/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +92,8 @@ export interface FileRoutesByFullPath {
   '/overview': typeof AuthenticatedOverviewRoute
   '/pins': typeof AuthenticatedPinsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/public/v1/pin': typeof ApiPublicV1PinRoute
+  '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,6 +105,8 @@ export interface FileRoutesByTo {
   '/overview': typeof AuthenticatedOverviewRoute
   '/pins': typeof AuthenticatedPinsRoute
   '/settings': typeof AuthenticatedSettingsRoute
+  '/api/public/v1/pin': typeof ApiPublicV1PinRoute
+  '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,6 +120,8 @@ export interface FileRoutesById {
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
   '/_authenticated/pins': typeof AuthenticatedPinsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/api/public/v1/pin': typeof ApiPublicV1PinRoute
+  '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,6 +135,8 @@ export interface FileRouteTypes {
     | '/overview'
     | '/pins'
     | '/settings'
+    | '/api/public/v1/pin'
+    | '/api/public/v1/upload'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,6 +148,8 @@ export interface FileRouteTypes {
     | '/overview'
     | '/pins'
     | '/settings'
+    | '/api/public/v1/pin'
+    | '/api/public/v1/upload'
   id:
     | '__root__'
     | '/'
@@ -140,6 +162,8 @@ export interface FileRouteTypes {
     | '/_authenticated/overview'
     | '/_authenticated/pins'
     | '/_authenticated/settings'
+    | '/api/public/v1/pin'
+    | '/api/public/v1/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -149,6 +173,8 @@ export interface RootRouteChildren {
   ManifestoRoute: typeof ManifestoRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicV1PinRoute: typeof ApiPublicV1PinRoute
+  ApiPublicV1UploadRoute: typeof ApiPublicV1UploadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -223,6 +249,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/v1/pin': {
+      id: '/api/public/v1/pin'
+      path: '/api/public/v1/pin'
+      fullPath: '/api/public/v1/pin'
+      preLoaderRoute: typeof ApiPublicV1PinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/upload': {
+      id: '/api/public/v1/upload'
+      path: '/api/public/v1/upload'
+      fullPath: '/api/public/v1/upload'
+      preLoaderRoute: typeof ApiPublicV1UploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -250,6 +290,8 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestoRoute: ManifestoRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
+  ApiPublicV1PinRoute: ApiPublicV1PinRoute,
+  ApiPublicV1UploadRoute: ApiPublicV1UploadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
