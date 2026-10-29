@@ -8,3 +8,9 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- All IPFS node access goes through the kubo HTTP API in `src/lib/kubo.ts`, called only from admin-gated server functions (`src/lib/ipfs.functions.ts` + `requireAdmin`) — node credentials must never reach the browser.
+- Node endpoint/credentials are project secrets (IPFS_API_URL, IPFS_API_USERNAME/PASSWORD or IPFS_API_TOKEN, optional PINATA_GATEWAY_URL), not DB rows — user requirement.
+- Admin access = row in `user_roles` (role admin); the first account ever created becomes admin via trigger; non-admins see a lock screen in `_authenticated/route.tsx`.
+- Health check results persist in `pin_health` (one row per CID, upserted) so history survives reloads.
