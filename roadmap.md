@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Add download-only key creation and conversion, reject upload/pin with download keys, update instructions, and verify signed-in flow.
 - [x] Add clickable CID, Type, Size, and Status sorting for the displayed pin page; four tests passed and signed-in sorting verified with 25 real pins.
 - [x] HME IPFS control room: sign-in, admin lock, Overview, Pins, Health, Settings
 - [x] Copy/paste server script to create a login for the node API (scripts/setup-ipfs-api-login.sh)

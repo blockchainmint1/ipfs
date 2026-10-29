@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- API key access modes are validated server-side: download keys authorize only gateway reads, upload keys retain read/add/pin access; default new keys to download and preserve existing modes until an admin changes them.
 - Pin column sorting is client-side over the current page, using shared cached detail queries; avoid fetching metadata for the entire node just to sort a displayed page.
 - Gateway forward authentication uses the immutable published application origin, never a hostname served by the gateway Caddyfile, to prevent recursive authentication; gateway installation must roll back if local denial checks fail.
 - All IPFS node access goes through the kubo HTTP API in `src/lib/kubo.ts`, called only from admin-gated server functions (`src/lib/ipfs.functions.ts` + `requireAdmin`) — node credentials must never reach the browser.
