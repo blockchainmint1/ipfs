@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,12 +51,6 @@ function AuthPage() {
     }
   }
 
-  async function google() {
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-    if (result.error) toast.error(result.error.message ?? "Google sign-in failed");
-    else if (!result.redirected) navigate({ to: "/overview" });
-  }
-
   return (
     <div className="flex min-h-screen flex-col">
       <main className="flex flex-1 items-center justify-center px-4">
@@ -78,7 +71,6 @@ function AuthPage() {
               {mode === "in" ? "Sign in" : "Create account"}
             </Button>
           </form>
-          <Button variant="outline" className="mt-3 w-full" onClick={google}>Continue with Google</Button>
           <button className="mt-4 w-full text-center text-xs text-muted-foreground hover:text-foreground" onClick={() => setMode(mode === "in" ? "up" : "in")}>
             {mode === "in" ? "No account? Create one" : "Have an account? Sign in"}
           </button>
