@@ -53,13 +53,9 @@ function pinataGatewayBase(): string {
 // if that's slow, download it from our Pinata gateway, re-add it, and pin only
 // if the node computes the exact same CID (so we never pin the wrong thing).
 async function copyToNode(cid: string, size: number | null) {
-  try {
-    await kubo("pin/add", { arg: cid }, 8000);
-    return;
-  } catch {
-    /* fall through to web copy */
-  }
-  if (size != null && size > WEB_COPY_MAX) throw new Error("Large file — waiting for the node to fetch it from the network");
+  // Never ask the node to hunt the network here: a pending network pin holds
+  // kubo's pin lock and freezes the pin list for the whole control room.
+  if (size != null && size > WEB_COPY_MAX) throw new Error("Too large to copy over the web (over 50 MB) — needs a server-side copy");
   const tokenParam = process.env["PINATA_KEY"] ? `?pinataGatewayToken=${encodeURIComponent(process.env["PINATA_KEY"])}` : "";
   const res = await fetch(`${pinataGatewayBase()}/ipfs/${cid}${tokenParam}`, { signal: AbortSignal.timeout(COPY_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Pinata gateway answered ${res.status}`);
@@ -67,7 +63,7 @@ async function copyToNode(cid: string, size: number | null) {
     // Probably a folder listing — needs a network copy.
   }
   const blob = await res.blob();
-  if (blob.size > WEB_COPY_MAX) throw new Error("Large file — waiting for the node to fetch it from the network");
+  if (blob.size > WEB_COPY_MAX) throw new Error("Too large to copy over the web (over 50 MB) — needs a server-side copy");
   const body = new FormData();
   body.append("file", blob, "file");
   const params: Record<string, string> = cid.startsWith("Qm")
@@ -75,7 +71,8 @@ async function copyToNode(cid: string, size: number | null) {
     : { pin: "false", "cid-version": "1", "raw-leaves": "true", quieter: "true" };
   const added = await kuboRaw("add", params, COPY_TIMEOUT_MS, body);
   const { Hash } = JSON.parse((await added.text()).trim().split("\n").pop() ?? "{}") as { Hash?: string };
-  if (Hash !== cid) throw new Error("Pinata's copy is a folder or uses a different layout — needs a network copy");
+  if (Hash !== cid) throw new Error("Pinata's copy is a folder or uses a different layout — needs a server-side copy");
+  // Content is now local, so this pin is instant.
   await kubo("pin/add", { arg: cid }, COPY_TIMEOUT_MS);
 }
 
