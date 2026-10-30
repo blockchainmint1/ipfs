@@ -39,7 +39,7 @@ async function loadExisting(admin: Admin): Promise<MirrorRow[]> {
   return rows;
 }
 
-const COPY_BATCH = 12;
+const COPY_BATCH = 25;
 const COPY_TIMEOUT_MS = 25000;
 const WEB_COPY_MAX = 50 * 1024 * 1024;
 
