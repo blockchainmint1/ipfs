@@ -49,9 +49,8 @@ function pinataGatewayBase(): string {
   return /^https?:\/\//.test(raw) ? raw : `https://${raw}`;
 }
 
-// Copy one file onto the node. First ask the node to find it on the network;
-// if that's slow, download it from our Pinata gateway, re-add it, and pin only
-// if the node computes the exact same CID (so we never pin the wrong thing).
+// Copy one file onto the node: download it from our Pinata gateway, re-add it,
+// and pin only if the node computes the exact same CID (never the wrong thing).
 async function copyToNode(cid: string, size: number | null) {
   // Never ask the node to hunt the network here: a pending network pin holds
   // kubo's pin lock and freezes the pin list for the whole control room.
@@ -59,9 +58,6 @@ async function copyToNode(cid: string, size: number | null) {
   const tokenParam = process.env["PINATA_KEY"] ? `?pinataGatewayToken=${encodeURIComponent(process.env["PINATA_KEY"])}` : "";
   const res = await fetch(`${pinataGatewayBase()}/ipfs/${cid}${tokenParam}`, { signal: AbortSignal.timeout(COPY_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Pinata gateway answered ${res.status}`);
-  if ((res.headers.get("content-type") ?? "").includes("text/html") && size == null) {
-    // Probably a folder listing — needs a network copy.
-  }
   const blob = await res.blob();
   if (blob.size > WEB_COPY_MAX) throw new Error("Too large to copy over the web (over 50 MB) — needs a server-side copy");
   const body = new FormData();
@@ -94,7 +90,7 @@ export async function runPinataSync(admin: Admin, trigger: "schedule" | "manual"
 
     const { data: todo } = await admin
       .from("pinata_mirror")
-      .select("cid,attempts")
+      .select("cid,attempts,size")
       .eq("status", "pending")
       .order("attempts", { ascending: true })
       .order("size", { ascending: true, nullsFirst: false })
@@ -107,12 +103,12 @@ export async function runPinataSync(admin: Admin, trigger: "schedule" | "manual"
         for (let item = work.shift(); item; item = work.shift()) {
           const at = new Date().toISOString();
           try {
-            await kubo("pin/add", { arg: item.cid }, COPY_TIMEOUT_MS);
+            await copyToNode(item.cid, item.size);
             copied++;
             await admin.from("pinata_mirror").update({ status: "synced", on_node: true, last_error: null, last_attempt_at: at, attempts: item.attempts + 1, updated_at: at }).eq("cid", item.cid);
           } catch (e) {
             failed++;
-            const msg = (e as Error).name === "TimeoutError" ? "Still copying (large file or slow to find) — will retry" : (e as Error).message;
+            const msg = (e as Error).name === "TimeoutError" ? "Download timed out — will retry" : (e as Error).message;
             await admin.from("pinata_mirror").update({ last_error: msg.slice(0, 300), last_attempt_at: at, attempts: item.attempts + 1, updated_at: at }).eq("cid", item.cid);
           }
         }
