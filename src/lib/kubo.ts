@@ -16,7 +16,10 @@ export function readConfig(): NodeConfig {
     hasUser: !!process.env["IPFS_API_USERNAME"],
     hasPassword: !!process.env["IPFS_API_PASSWORD"],
     hasToken: !!process.env["IPFS_API_TOKEN"],
-    pinataGateway: (process.env["PINATA_GATEWAY_URL"] || "https://gateway.pinata.cloud").replace(/\/+$/, ""),
+    pinataGateway: (() => {
+      const raw = (process.env["PINATA_GATEWAY_URL"] || process.env["PINATA_GW"] || "https://gateway.pinata.cloud").trim().replace(/\/+$/, "").replace(/\/ipfs$/, "");
+      return /^https?:\/\//.test(raw) ? raw : `https://${raw}`;
+    })(),
   };
 }
 
