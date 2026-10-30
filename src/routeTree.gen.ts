@@ -20,10 +20,12 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedHealthRouteImport } from './routes/_authenticated/health'
 import { Route as AuthenticatedKeysRouteImport } from './routes/_authenticated/keys'
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
+import { Route as AuthenticatedPinataRouteImport } from './routes/_authenticated/pinata'
 import { Route as AuthenticatedPinsRouteImport } from './routes/_authenticated/pins'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as ApiPublicHmeCallbackRouteImport } from './routes/api/public/hme/callback'
 import { Route as ApiPublicHmeStartRouteImport } from './routes/api/public/hme/start'
+import { Route as ApiPublicJobsPinataSyncRouteImport } from './routes/api/public/jobs/pinata-sync'
 import { Route as ApiPublicV1GatewayAuthRouteImport } from './routes/api/public/v1/gateway-auth'
 import { Route as ApiPublicV1PinRouteImport } from './routes/api/public/v1/pin'
 import { Route as ApiPublicV1UploadRouteImport } from './routes/api/public/v1/upload'
@@ -82,6 +84,11 @@ const AuthenticatedOverviewRoute = AuthenticatedOverviewRouteImport.update({
   path: '/overview',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPinataRoute = AuthenticatedPinataRouteImport.update({
+  id: '/pinata',
+  path: '/pinata',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPinsRoute = AuthenticatedPinsRouteImport.update({
   id: '/pins',
   path: '/pins',
@@ -100,6 +107,11 @@ const ApiPublicHmeCallbackRoute = ApiPublicHmeCallbackRouteImport.update({
 const ApiPublicHmeStartRoute = ApiPublicHmeStartRouteImport.update({
   id: '/public/hme/start',
   path: '/public/hme/start',
+  getParentRoute: () => ApiRoute,
+} as any)
+const ApiPublicJobsPinataSyncRoute = ApiPublicJobsPinataSyncRouteImport.update({
+  id: '/public/jobs/pinata-sync',
+  path: '/public/jobs/pinata-sync',
   getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicV1GatewayAuthRoute = ApiPublicV1GatewayAuthRouteImport.update({
@@ -129,10 +141,12 @@ export interface FileRoutesByFullPath {
   '/health': typeof AuthenticatedHealthRoute
   '/keys': typeof AuthenticatedKeysRoute
   '/overview': typeof AuthenticatedOverviewRoute
+  '/pinata': typeof AuthenticatedPinataRoute
   '/pins': typeof AuthenticatedPinsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
   '/api/public/hme/start': typeof ApiPublicHmeStartRoute
+  '/api/public/jobs/pinata-sync': typeof ApiPublicJobsPinataSyncRoute
   '/api/public/v1/gateway-auth': typeof ApiPublicV1GatewayAuthRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
@@ -148,10 +162,12 @@ export interface FileRoutesByTo {
   '/health': typeof AuthenticatedHealthRoute
   '/keys': typeof AuthenticatedKeysRoute
   '/overview': typeof AuthenticatedOverviewRoute
+  '/pinata': typeof AuthenticatedPinataRoute
   '/pins': typeof AuthenticatedPinsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
   '/api/public/hme/start': typeof ApiPublicHmeStartRoute
+  '/api/public/jobs/pinata-sync': typeof ApiPublicJobsPinataSyncRoute
   '/api/public/v1/gateway-auth': typeof ApiPublicV1GatewayAuthRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
@@ -169,10 +185,12 @@ export interface FileRoutesById {
   '/_authenticated/health': typeof AuthenticatedHealthRoute
   '/_authenticated/keys': typeof AuthenticatedKeysRoute
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
+  '/_authenticated/pinata': typeof AuthenticatedPinataRoute
   '/_authenticated/pins': typeof AuthenticatedPinsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/api/public/hme/callback': typeof ApiPublicHmeCallbackRoute
   '/api/public/hme/start': typeof ApiPublicHmeStartRoute
+  '/api/public/jobs/pinata-sync': typeof ApiPublicJobsPinataSyncRoute
   '/api/public/v1/gateway-auth': typeof ApiPublicV1GatewayAuthRoute
   '/api/public/v1/pin': typeof ApiPublicV1PinRoute
   '/api/public/v1/upload': typeof ApiPublicV1UploadRoute
@@ -190,10 +208,12 @@ export interface FileRouteTypes {
     | '/health'
     | '/keys'
     | '/overview'
+    | '/pinata'
     | '/pins'
     | '/settings'
     | '/api/public/hme/callback'
     | '/api/public/hme/start'
+    | '/api/public/jobs/pinata-sync'
     | '/api/public/v1/gateway-auth'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
@@ -209,10 +229,12 @@ export interface FileRouteTypes {
     | '/health'
     | '/keys'
     | '/overview'
+    | '/pinata'
     | '/pins'
     | '/settings'
     | '/api/public/hme/callback'
     | '/api/public/hme/start'
+    | '/api/public/jobs/pinata-sync'
     | '/api/public/v1/gateway-auth'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
@@ -229,10 +251,12 @@ export interface FileRouteTypes {
     | '/_authenticated/health'
     | '/_authenticated/keys'
     | '/_authenticated/overview'
+    | '/_authenticated/pinata'
     | '/_authenticated/pins'
     | '/_authenticated/settings'
     | '/api/public/hme/callback'
     | '/api/public/hme/start'
+    | '/api/public/jobs/pinata-sync'
     | '/api/public/v1/gateway-auth'
     | '/api/public/v1/pin'
     | '/api/public/v1/upload'
@@ -328,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOverviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pinata': {
+      id: '/_authenticated/pinata'
+      path: '/pinata'
+      fullPath: '/pinata'
+      preLoaderRoute: typeof AuthenticatedPinataRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pins': {
       id: '/_authenticated/pins'
       path: '/pins'
@@ -354,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/public/hme/start'
       fullPath: '/api/public/hme/start'
       preLoaderRoute: typeof ApiPublicHmeStartRouteImport
+      parentRoute: typeof ApiRoute
+    }
+    '/api/public/jobs/pinata-sync': {
+      id: '/api/public/jobs/pinata-sync'
+      path: '/public/jobs/pinata-sync'
+      fullPath: '/api/public/jobs/pinata-sync'
+      preLoaderRoute: typeof ApiPublicJobsPinataSyncRouteImport
       parentRoute: typeof ApiRoute
     }
     '/api/public/v1/gateway-auth': {
@@ -384,6 +422,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHealthRoute: typeof AuthenticatedHealthRoute
   AuthenticatedKeysRoute: typeof AuthenticatedKeysRoute
   AuthenticatedOverviewRoute: typeof AuthenticatedOverviewRoute
+  AuthenticatedPinataRoute: typeof AuthenticatedPinataRoute
   AuthenticatedPinsRoute: typeof AuthenticatedPinsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
 }
@@ -392,6 +431,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHealthRoute: AuthenticatedHealthRoute,
   AuthenticatedKeysRoute: AuthenticatedKeysRoute,
   AuthenticatedOverviewRoute: AuthenticatedOverviewRoute,
+  AuthenticatedPinataRoute: AuthenticatedPinataRoute,
   AuthenticatedPinsRoute: AuthenticatedPinsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
 }
@@ -402,6 +442,7 @@ const AuthenticatedRouteRouteWithChildren =
 interface ApiRouteChildren {
   ApiPublicHmeCallbackRoute: typeof ApiPublicHmeCallbackRoute
   ApiPublicHmeStartRoute: typeof ApiPublicHmeStartRoute
+  ApiPublicJobsPinataSyncRoute: typeof ApiPublicJobsPinataSyncRoute
   ApiPublicV1GatewayAuthRoute: typeof ApiPublicV1GatewayAuthRoute
   ApiPublicV1PinRoute: typeof ApiPublicV1PinRoute
   ApiPublicV1UploadRoute: typeof ApiPublicV1UploadRoute
@@ -410,6 +451,7 @@ interface ApiRouteChildren {
 const ApiRouteChildren: ApiRouteChildren = {
   ApiPublicHmeCallbackRoute: ApiPublicHmeCallbackRoute,
   ApiPublicHmeStartRoute: ApiPublicHmeStartRoute,
+  ApiPublicJobsPinataSyncRoute: ApiPublicJobsPinataSyncRoute,
   ApiPublicV1GatewayAuthRoute: ApiPublicV1GatewayAuthRoute,
   ApiPublicV1PinRoute: ApiPublicV1PinRoute,
   ApiPublicV1UploadRoute: ApiPublicV1UploadRoute,

@@ -193,6 +193,93 @@ export type Database = {
         }
         Relationships: []
       }
+      pinata_mirror: {
+        Row: {
+          attempts: number
+          cid: string
+          last_attempt_at: string | null
+          last_error: string | null
+          last_seen_on_pinata: string | null
+          mime: string | null
+          name: string
+          on_node: boolean
+          on_pinata: boolean
+          pinata_created_at: string | null
+          size: number | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          cid: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          last_seen_on_pinata?: string | null
+          mime?: string | null
+          name?: string
+          on_node?: boolean
+          on_pinata?: boolean
+          pinata_created_at?: string | null
+          size?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          cid?: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          last_seen_on_pinata?: string | null
+          mime?: string | null
+          name?: string
+          on_node?: boolean
+          on_pinata?: boolean
+          pinata_created_at?: string | null
+          size?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pinata_sync_runs: {
+        Row: {
+          error: string | null
+          failed: number
+          finished_at: string | null
+          flagged_removed: number
+          id: string
+          newly_copied: number
+          node_count: number | null
+          pinata_count: number | null
+          started_at: string
+          trigger: string
+        }
+        Insert: {
+          error?: string | null
+          failed?: number
+          finished_at?: string | null
+          flagged_removed?: number
+          id?: string
+          newly_copied?: number
+          node_count?: number | null
+          pinata_count?: number | null
+          started_at?: string
+          trigger?: string
+        }
+        Update: {
+          error?: string | null
+          failed?: number
+          finished_at?: string | null
+          flagged_removed?: number
+          id?: string
+          newly_copied?: number
+          node_count?: number | null
+          pinata_count?: number | null
+          started_at?: string
+          trigger?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

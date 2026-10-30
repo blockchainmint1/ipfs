@@ -19,3 +19,4 @@
 - Outside apps upload/pin via /api/public/v1/{upload,pin} with app keys (stored only as SHA-256 hashes in `api_keys`); the node login allows read + add/pin only, never unpin/delete.
 - Health check results persist in `pin_health` (one row per CID, upserted) so history survives reloads.
 - HME SSO callbacks verify HMAC, issuer, site, expiry, one-use browser state and persisted nonce before issuing a local auth session; permanent member UUID mappings are server-only, and existing accounts require local ownership proof before linking. This preserves role checks without trusting email as identity.
+- Pinata mirror copies files by downloading from the Pinata gateway, re-adding with pin=false, and pinning only when the node reproduces the exact CID; never call kubo pin/add for content that isn't local, because a pending network pin holds kubo's pin lock and freezes pin/ls for the whole app.
