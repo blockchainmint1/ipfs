@@ -75,7 +75,7 @@ export async function listAllPins(): Promise<PinEntry[]> {
   const data = await kubo<{ Keys: Record<string, { Type: string; Name?: string }> }>(
     "pin/ls",
     { type: "recursive", names: "true" },
-    60000,
+    120000,
   );
   return Object.entries(data.Keys ?? {})
     .map(([cid, v]) => ({ cid, type: v.Type, name: v.Name ?? "" }))
