@@ -41,6 +41,43 @@ async function loadExisting(admin: Admin): Promise<MirrorRow[]> {
 
 const COPY_BATCH = 12;
 const COPY_TIMEOUT_MS = 25000;
+const WEB_COPY_MAX = 50 * 1024 * 1024;
+
+function pinataGatewayBase(): string {
+  const raw = (process.env["PINATA_GW"] || process.env["PINATA_GATEWAY_URL"] || "").trim().replace(/\/+$/, "").replace(/\/ipfs$/, "");
+  if (!raw) throw new Error("Pinata gateway address (PINATA_GW) isn't set.");
+  return /^https?:\/\//.test(raw) ? raw : `https://${raw}`;
+}
+
+// Copy one file onto the node. First ask the node to find it on the network;
+// if that's slow, download it from our Pinata gateway, re-add it, and pin only
+// if the node computes the exact same CID (so we never pin the wrong thing).
+async function copyToNode(cid: string, size: number | null) {
+  try {
+    await kubo("pin/add", { arg: cid }, 8000);
+    return;
+  } catch {
+    /* fall through to web copy */
+  }
+  if (size != null && size > WEB_COPY_MAX) throw new Error("Large file — waiting for the node to fetch it from the network");
+  const tokenParam = process.env["PINATA_KEY"] ? `?pinataGatewayToken=${encodeURIComponent(process.env["PINATA_KEY"])}` : "";
+  const res = await fetch(`${pinataGatewayBase()}/ipfs/${cid}${tokenParam}`, { signal: AbortSignal.timeout(COPY_TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`Pinata gateway answered ${res.status}`);
+  if ((res.headers.get("content-type") ?? "").includes("text/html") && size == null) {
+    // Probably a folder listing — needs a network copy.
+  }
+  const blob = await res.blob();
+  if (blob.size > WEB_COPY_MAX) throw new Error("Large file — waiting for the node to fetch it from the network");
+  const body = new FormData();
+  body.append("file", blob, "file");
+  const params: Record<string, string> = cid.startsWith("Qm")
+    ? { pin: "false", "cid-version": "0", quieter: "true" }
+    : { pin: "false", "cid-version": "1", "raw-leaves": "true", quieter: "true" };
+  const added = await kuboRaw("add", params, COPY_TIMEOUT_MS, body);
+  const { Hash } = JSON.parse((await added.text()).trim().split("\n").pop() ?? "{}") as { Hash?: string };
+  if (Hash !== cid) throw new Error("Pinata's copy is a folder or uses a different layout — needs a network copy");
+  await kubo("pin/add", { arg: cid }, COPY_TIMEOUT_MS);
+}
 
 // One sync pass: refresh the comparison, then copy a small batch of missing files.
 // Never unpins or deletes anything on the node or on Pinata.
