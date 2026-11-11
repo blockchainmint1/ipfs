@@ -1,4 +1,4 @@
-import { kubo, listAllPins } from "./kubo";
+import { kubo, kuboRaw, listAllPins } from "./kubo";
 import { planMirror, type MirrorRow, type PinataFile } from "./pinata-plan";
 
 type Admin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
