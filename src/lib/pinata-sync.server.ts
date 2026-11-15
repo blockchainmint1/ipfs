@@ -1,5 +1,6 @@
 import { kubo, kuboRaw, listAllPins } from "./kubo";
 import { planMirror, type MirrorRow, type PinataFile } from "./pinata-plan";
+import { readBoundedBlob } from "./bounded-stream";
 
 type Admin = (typeof import("@/integrations/supabase/client.server"))["supabaseAdmin"];
 
@@ -58,7 +59,7 @@ async function copyToNode(cid: string, size: number | null) {
   const tokenParam = process.env["PINATA_KEY"] ? `?pinataGatewayToken=${encodeURIComponent(process.env["PINATA_KEY"])}` : "";
   const res = await fetch(`${pinataGatewayBase()}/ipfs/${cid}${tokenParam}`, { signal: AbortSignal.timeout(COPY_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`Pinata gateway answered ${res.status}`);
-  const blob = await res.blob();
+  const blob = await readBoundedBlob(res, WEB_COPY_MAX);
   if (blob.size > WEB_COPY_MAX) throw new Error("Too large to copy over the web (over 50 MB) — needs a server-side copy");
   const body = new FormData();
   body.append("file", blob, "file");
@@ -99,7 +100,7 @@ export async function runPinataSync(admin: Admin, trigger: "schedule" | "manual"
     let failed = 0;
     const work = [...(todo ?? [])];
     await Promise.all(
-      Array.from({ length: 4 }, async () => {
+      Array.from({ length: 1 }, async () => {
         for (let item = work.shift(); item; item = work.shift()) {
           const at = new Date().toISOString();
           try {

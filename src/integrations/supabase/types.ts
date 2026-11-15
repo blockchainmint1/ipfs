@@ -310,6 +310,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_api_upload_usage: {
+        Args: { _bytes: number; _key_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"

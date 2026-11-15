@@ -43,6 +43,13 @@
       "when": 1793355941888,
       "tag": "0005_pinata_mirror",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794701902868,
+      "tag": "0006_audit_admin_bootstrap_and_atomic_usage",
+      "breakpoints": true
     }
   ]
 }

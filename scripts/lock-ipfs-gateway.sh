@@ -27,6 +27,10 @@ cat > "$NEW" <<EOF
     forward_auth https://$AUTH_HOST {
       uri /api/public/v1/gateway-auth
       header_up Host $AUTH_HOST
+      transport http {
+        dial_timeout 3s
+        response_header_timeout 5s
+      }
     }
     reverse_proxy 127.0.0.1:8080
   }

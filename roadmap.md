@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Audit: public pin acknowledges existing recursive pins only; uploads stream with a byte limit; Pinata copies run sequentially with bounded downloads; automatic admin bootstrap disabled and current admin preserved; atomic usage accounting; nginx installer retired; gateway script timeouts and safe response headers. Unit tests, local Caddy integration, and public browser checks passed.
+- [ ] Verify an authorized real upload and Pinata copy after publication (blocked: preview session mint could not match Bobby's HME account; no signed-in session available). Gateway timeout script is updated but not installed on the storage server.
+- [ ] Restrict live gateway outside-file fetching without breaking embeds (blocked: requires the storage server's live configuration and playback verification; no server session available here).
 - [x] Add download-only key creation and conversion, reject upload/pin with download keys, update instructions; 20 tests passed and signed-in creation/conversion persisted with real permission checks. Test keys revoked.
 - [ ] Publish download-only enforcement and transition streamTXC's public playback key (blocked: publication not requested; existing streamTXC key left unchanged to preserve playback and saving).
 - [x] Add clickable CID, Type, Size, and Status sorting for the displayed pin page; four tests passed and signed-in sorting verified with 25 real pins.

@@ -175,12 +175,12 @@ function Keys() {
 
       <h2 className="mt-10 text-lg font-semibold">For app developers</h2>
       <div className="panel mt-3 space-y-3 p-5 text-sm">
-        <p className="text-muted-foreground">Upload and pin a file (max 95 MB):</p>
+        <p className="text-muted-foreground">Upload and pin one file (max 95 MiB including multipart data):</p>
         <pre className="overflow-x-auto rounded bg-muted p-3 font-mono text-xs">{`curl -X POST ${base}/api/public/v1/upload \\
   -H "Authorization: Bearer hme_ipfs_YOURKEY" \\
   -F "file=@photo.jpg"
 # → {"cid":"bafy...","size":12345,"name":"photo.jpg","pinned":true}`}</pre>
-        <p className="text-muted-foreground">Pin something already on IPFS:</p>
+        <p className="text-muted-foreground">Confirm a CID already recursively pinned on this node (otherwise returns 409; upload the file instead):</p>
         <pre className="overflow-x-auto rounded bg-muted p-3 font-mono text-xs">{`curl -X POST ${base}/api/public/v1/pin \\
   -H "Authorization: Bearer hme_ipfs_YOURKEY" \\
   -H "Content-Type: application/json" \\

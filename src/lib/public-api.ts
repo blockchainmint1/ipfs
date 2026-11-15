@@ -7,7 +7,7 @@ export const MAX_UPLOAD_BYTES = 95 * 1024 * 1024;
 export function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json", "access-control-allow-origin": "*" },
+    headers: { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "no-store" },
   });
 }
 
