@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAdmin } from "./admin-middleware";
 import { kubo, listAllPins, readBytes, readConfig, sniffMime, toBase64 } from "./kubo";
+import { cidSchema } from "./cid";
 
 export const getOverview = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
@@ -59,7 +60,7 @@ const THUMB_MAX = 400_000;
 
 export const getPinDetails = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
-  .inputValidator((d: { cid: string }) => ({ cid: String(d.cid).slice(0, 200) }))
+  .inputValidator((d: { cid: string }) => ({ cid: cidSchema.parse(d.cid) }))
   .handler(async ({ data }) => {
     try {
       const stat = await kubo<{ Type: string; CumulativeSize: number; Size: number }>(
@@ -83,7 +84,7 @@ export const getPinDetails = createServerFn({ method: "POST" })
 
 export const checkPins = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
-  .inputValidator((d: { cids: string[] }) => ({ cids: d.cids.slice(0, 10).map((c) => String(c).slice(0, 200)) }))
+  .inputValidator((d: { cids: string[] }) => ({ cids: d.cids.slice(0, 10).map((c) => cidSchema.parse(c)) }))
   .handler(async ({ data, context }) => {
     const { pinataGateway } = readConfig();
     const results = await Promise.all(

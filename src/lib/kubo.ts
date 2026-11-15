@@ -37,6 +37,7 @@ export async function kuboRaw(
   params: Record<string, string | string[]> = {},
   timeoutMs = 10000,
   body?: BodyInit,
+  extraHeaders: Record<string, string> = {},
 ): Promise<Response> {
   const { url } = readConfig();
   if (!url) throw new Error("The node's API address hasn't been set yet (see Settings).");
@@ -46,8 +47,8 @@ export async function kuboRaw(
   }
   const res = await fetch(`${url}/api/v0/${path}?${qs.toString()}`, {
     method: "POST",
-    headers: authHeader(),
-    ...(body ? { body } : {}),
+    headers: { ...authHeader(), ...extraHeaders },
+    ...(body ? { body, ...(body instanceof ReadableStream ? { duplex: "half" } : {}) } : {}),
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) {
