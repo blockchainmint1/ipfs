@@ -108,8 +108,7 @@ ${GATEWAY}/ipfs/<CID>?key=hme_ipfs_YOUR_KEY`}</Code>
             <Endpoint method="POST" path={`${API_BASE}/api/public/v1/upload`} note="add + pin a file" />
             <p>
               Multipart form with the file in a field named{" "}
-              <code className="font-mono text-foreground">file</code>. Maximum 95 MB per upload. The
-               streamed upload, including multipart data, must stay below 95 MiB. The file is added to the node and pinned; you get back its CID (CIDv1). Upload one file per request.
+              <code className="font-mono text-foreground">file</code>. Maximum 95 MiB per streamed upload, including multipart data. The file is added to the node and pinned; you get back its CID (CIDv1). Upload one file per request.
             </p>
             <Code>{`curl -X POST ${API_BASE}/api/public/v1/upload \\
   -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
@@ -172,7 +171,7 @@ curl -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
                 <code className="font-mono text-foreground">409</code> — CID is not already recursively pinned on this node; upload the file instead.
               </li>
               <li>
-                <code className="font-mono text-foreground">413</code> — upload over the 95 MB limit.
+                <code className="font-mono text-foreground">413</code> — upload over the 95 MiB limit, including multipart data.
                 Split larger content (e.g. HLS segments) and pin the directory.
               </li>
               <li>

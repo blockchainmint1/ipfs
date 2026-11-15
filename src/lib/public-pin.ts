@@ -2,6 +2,7 @@ import { z } from "zod";
 import { cidSchema } from "./cid";
 import { json, verifyAppKey } from "./public-api";
 import { kubo } from "./kubo";
+import { boundedStream, BodyTooLargeError } from "./bounded-stream";
 
 /** Idempotent acknowledgement of an existing recursive pin, never a network search. */
 export async function handlePublicPin(request: Request) {
@@ -9,10 +10,14 @@ export async function handlePublicPin(request: Request) {
   if ("error" in auth) return auth.error;
   let cid: string;
   try {
-    const text = await request.text();
-    if (text.length > 1024) return json({ error: "Pin request too large" }, 413);
+    if (!request.body) return json({ error: "Send a JSON pin request" }, 400);
+    const text = await new Response(boundedStream(request.body, 1024)).text();
     cid = z.object({ cid: cidSchema }).strict().parse(JSON.parse(text)).cid;
-  } catch { return json({ error: 'Send JSON with a valid CID in the "cid" field' }, 400); }
+  } catch (error) {
+    return error instanceof BodyTooLargeError
+      ? json({ error: "Pin request too large" }, 413)
+      : json({ error: 'Send JSON with a valid CID in the "cid" field' }, 400);
+  }
   try {
     let pinned = false;
     try {

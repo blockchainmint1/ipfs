@@ -21,6 +21,11 @@ beforeEach(() => {
 });
 
 describe("Public pin safety", () => {
+  it("rejects oversized unknown-length JSON before contacting the node", async () => {
+    const response = await handlePublicPin(new Request("https://example.test/pin", { method: "POST", body: "x".repeat(1025) }));
+    expect(response.status).toBe(413);
+    expect(mocks.kubo).not.toHaveBeenCalled();
+  });
   it("refuses unknown CIDs without calling pin/add", async () => {
     mocks.kubo.mockRejectedValue(new Error("not pinned"));
     expect((await handlePublicPin(pinRequest())).status).toBe(409);
