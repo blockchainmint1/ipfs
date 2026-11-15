@@ -109,7 +109,7 @@ ${GATEWAY}/ipfs/<CID>?key=hme_ipfs_YOUR_KEY`}</Code>
             <p>
               Multipart form with the file in a field named{" "}
               <code className="font-mono text-foreground">file</code>. Maximum 95 MB per upload. The
-              file is added to the node and pinned; you get back its CID (CIDv1).
+               streamed upload, including multipart data, must stay below 95 MiB. The file is added to the node and pinned; you get back its CID (CIDv1). Upload one file per request.
             </p>
             <Code>{`curl -X POST ${API_BASE}/api/public/v1/upload \\
   -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
@@ -127,11 +127,9 @@ const { cid } = await res.json();`}</Code>
           </Section>
 
           <Section id="pin" title="4. Pin an existing CID">
-            <Endpoint method="POST" path={`${API_BASE}/api/public/v1/pin`} note="pin a CID already on IPFS" />
+            <Endpoint method="POST" path={`${API_BASE}/api/public/v1/pin`} note="confirm an existing recursive pin on this node" />
             <p>
-              If the content already exists on the IPFS network, pin it by CID instead of
-              re-uploading. Send JSON with a <code className="font-mono text-foreground">cid</code>{" "}
-              field.
+              This endpoint only confirms content already recursively pinned on this node. It never searches the IPFS network or pins an unknown CID, which can stall the node. For new content, upload the file instead. Send JSON with a <code className="font-mono text-foreground">cid</code> field.
             </p>
             <Code>{`curl -X POST ${API_BASE}/api/public/v1/pin \\
   -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
@@ -169,6 +167,9 @@ curl -H "Authorization: Bearer hme_ipfs_YOUR_KEY" \\
               </li>
               <li>
                 <code className="font-mono text-foreground">403</code> — a download-only key attempted to upload or pin.
+              </li>
+              <li>
+                <code className="font-mono text-foreground">409</code> — CID is not already recursively pinned on this node; upload the file instead.
               </li>
               <li>
                 <code className="font-mono text-foreground">413</code> — upload over the 95 MB limit.
