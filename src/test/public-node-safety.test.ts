@@ -65,6 +65,25 @@ describe("Bounded bodies", () => {
 });
 
 describe("Streaming uploads", () => {
+  it("rejects a chunked upload above 95 MiB without pinning", async () => {
+    let chunks = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (chunks++ < 96) controller.enqueue(new Uint8Array(1024 * 1024));
+        else controller.close();
+      },
+    });
+    mocks.raw.mockImplementation(async (_path, _params, _timeout, stream) => {
+      const reader = stream.getReader();
+      while (!(await reader.read()).done) { /* consume without buffering */ }
+      throw new Error("Should not complete");
+    });
+    const request = new Request("https://example.test/upload", {
+      method: "POST", body, headers: { "content-type": "multipart/form-data; boundary=test" }, duplex: "half",
+    } as RequestInit);
+    expect((await handlePublicUpload(request)).status).toBe(413);
+    expect(mocks.kubo).not.toHaveBeenCalled();
+  });
   it("streams before pinning and increments usage atomically", async () => {
     const form = new FormData(); form.append("file", new Blob(["hello"]), "hello.txt");
     mocks.raw.mockImplementation(async (_path, params, _timeout, body) => {
