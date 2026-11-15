@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Audit: refuse public network pins; bound upload and Pinata-copy memory; remove automatic admin bootstrap; retire nginx script; add gateway timeouts and safe response headers; verify with tests.
+- [ ] Restrict live gateway outside-file fetching without breaking embeds (blocked: requires the storage server's live configuration and playback verification; no server session available here).
 - [x] Add download-only key creation and conversion, reject upload/pin with download keys, update instructions; 20 tests passed and signed-in creation/conversion persisted with real permission checks. Test keys revoked.
 - [ ] Publish download-only enforcement and transition streamTXC's public playback key (blocked: publication not requested; existing streamTXC key left unchanged to preserve playback and saving).
 - [x] Add clickable CID, Type, Size, and Status sorting for the displayed pin page; four tests passed and signed-in sorting verified with 25 real pins.
