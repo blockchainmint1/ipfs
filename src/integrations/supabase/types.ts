@@ -28,6 +28,7 @@ export type Database = {
           revoked_at: string | null
           upload_count: number
         }
+        ComputedFields: never
         Insert: {
           access_mode?: string
           bytes_uploaded?: number
@@ -66,6 +67,7 @@ export type Database = {
           kind: string
           size_bytes: number | null
         }
+        ComputedFields: never
         Insert: {
           api_key_id?: string | null
           cid: string
@@ -100,6 +102,7 @@ export type Database = {
           miner_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           miner_id: string
@@ -120,6 +123,7 @@ export type Database = {
           miner_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           expires_at: string
@@ -141,6 +145,7 @@ export type Database = {
           expires_at: string
           nonce: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           nonce: string
@@ -156,6 +161,7 @@ export type Database = {
           expires_at: string
           state_hash: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           state_hash: string
@@ -175,6 +181,7 @@ export type Database = {
           pinata_detail: string | null
           pinata_ok: boolean | null
         }
+        ComputedFields: never
         Insert: {
           checked_at?: string
           cid: string
@@ -209,6 +216,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           cid: string
@@ -254,6 +262,7 @@ export type Database = {
           started_at: string
           trigger: string
         }
+        ComputedFields: never
         Insert: {
           error?: string | null
           failed?: number
@@ -286,6 +295,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
